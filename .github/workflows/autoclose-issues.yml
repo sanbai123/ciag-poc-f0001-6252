@@ -1,0 +1,21 @@
+name: Autocloser
+on:
+  issues:
+    # we allow 'reopened' and 'edited' in case the issue was closed by accident
+    types: [opened]
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - id: match-java
+        name: Match Java
+        # if the title contains the word Java (case insensitive)
+        # we make sure that this word is the end of the string or is followed by a space character (ex. we do not want to match javascript)
+        # we make sure that this word is the beginning of the string or is preceded by a space character (ex. we do not want to match foojava)
+        run: |
+          if [[ "${{ github.event.issue.title }}" =~ (^|[[:space:]])([jJ][aA][vV][aA])([[:space:]]|$) ]]; then
+              echo "match=true" >> $GITHUB_OUTPUT
+          fi
